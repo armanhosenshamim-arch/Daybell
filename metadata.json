@@ -1,0 +1,6 @@
+{
+  "name": "DayBell",
+  "description": "Special Day Calendar & Smart Alarm app with instant Bangla and English switching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

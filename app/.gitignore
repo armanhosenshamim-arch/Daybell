@@ -1,0 +1,9 @@
+/build
+build
+build/
+outputs/
+intermediates/
+generated/
+tmp/
+*.apk
+*.aab

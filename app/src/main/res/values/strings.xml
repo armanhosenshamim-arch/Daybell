@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">DayBell</string>
+    <string name="alarm_channel_name">Special Day Alarms</string>
+    <string name="alarm_channel_description">Full-screen reminders and smart alarms for special days</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_snooze">Snooze</string>
+    <string name="action_view_details">View Details</string>
+</resources>
