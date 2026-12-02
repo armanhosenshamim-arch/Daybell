@@ -1,12 +1,17 @@
-name: Build Installable Android APK & Play Store AAB
+name: Build Release APK, AAB & Publish GitHub Release
 
 on:
   push:
     branches:
       - main
       - master
+    tags:
+      - 'v*'
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-release:
@@ -63,16 +68,18 @@ jobs:
       - name: Build Release APK and AAB
         run: gradle :app:assembleRelease :app:bundleRelease --no-daemon
 
-      - name: Verify Release Outputs
+      - name: Stage named release assets
         run: |
-          ls -lh app/build/outputs/apk/release/*.apk
-          ls -lh app/build/outputs/bundle/release/*.aab
+          mkdir -p release-assets
+          cp app/build/outputs/apk/release/app-release.apk release-assets/DayBell-v1.0-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab release-assets/DayBell-v1.0-release.aab
+          ls -lh release-assets/
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: DayBell-release-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: release-assets/DayBell-v1.0-release.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -80,6 +87,25 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DayBell-release-aab
-          path: app/build/outputs/bundle/release/*.aab
+          path: release-assets/DayBell-v1.0-release.aab
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release v1.0.0
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              release-assets/DayBell-v1.0-release.apk \
+              release-assets/DayBell-v1.0-release.aab \
+              --clobber
+          else
+            gh release create "$TAG" \
+              release-assets/DayBell-v1.0-release.apk \
+              release-assets/DayBell-v1.0-release.aab \
+              --title "DayBell v1.0.0" \
+              --notes "DayBell Version 1.0 (versionCode 1) — release APK for direct Android installation and AAB bundle."
+          fi

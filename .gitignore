@@ -38,3 +38,5 @@ debug.keystore
 *.keystore
 workspace
 workspace/
+release-assets
+release-assets/
